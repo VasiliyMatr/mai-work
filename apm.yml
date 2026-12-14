@@ -4,35 +4,43 @@ description: My AI configuration - skills, MCP servers and tooling for agentic c
 author: Vasilii Matrenin <vasiliymatrenin@gmail.com>
 license: MIT
 
-target:
+targets:
   - claude
   - codex
   - opencode
 
+includes: auto
+
 dependencies:
   apm:
-    # First-party packs, one per concern group. Local path deps: edited in
-    # place, no tag cycle. Comment a line out to disable that group.
-    # Any pack can graduate to its own repo unchanged - see packs/*/README.md.
-    - ./packs/personal
-    - ./packs/authorship
-    - ./packs/contracts
-
-    # Agentic dev methodology: brainstorming, plans, subagent-driven
-    # development, systematic debugging, TDD, verification-before-completion.
-    - obra/superpowers#v6.2.0
+    # Individual skill packages avoid installing hooks intended for other runtimes.
+    - obra/superpowers/skills/brainstorming#v7.0.2
+    - obra/superpowers/skills/diagnosing-superpowers#v7.0.2
+    - obra/superpowers/skills/dispatching-parallel-agents#v7.0.2
+    - obra/superpowers/skills/executing-plans#v7.0.2
+    - obra/superpowers/skills/finishing-a-development-branch#v7.0.2
+    - obra/superpowers/skills/receiving-code-review#v7.0.2
+    - obra/superpowers/skills/requesting-code-review#v7.0.2
+    - obra/superpowers/skills/subagent-driven-development#v7.0.2
+    - obra/superpowers/skills/systematic-debugging#v7.0.2
+    - obra/superpowers/skills/test-driven-development#v7.0.2
+    - obra/superpowers/skills/using-git-worktrees#v7.0.2
+    - obra/superpowers/skills/using-superpowers#v7.0.2
+    - obra/superpowers/skills/verification-before-completion#v7.0.2
+    - obra/superpowers/skills/writing-plans#v7.0.2
+    - obra/superpowers/skills/writing-skills#v7.0.2
 
     # Full Caveman package stays on Claude, whose native agent allowlists and
     # hooks preserve upstream behavior.
     - git: https://github.com/JuliusBrussee/caveman.git
-      ref: v1.9.1
+      ref: v5.1.0
       targets:
         - claude
 
   mcp:
     # Semantic code intelligence over LSP (40+ languages incl. C/C++ via clangd).
     # Self-defined, not registry: upstream warns registry entries are outdated.
-    # Needs `serena` on PATH: uv tool install -p 3.13 serena-agent && serena init
+    # Needs `serena` on PATH: uv tool install -p 3.13 serena-agent==2.1.0
     - name: serena
       registry: false
       transport: stdio
