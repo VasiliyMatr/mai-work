@@ -74,51 +74,53 @@ APM only rewrites the block between the `<!-- apm:start -->` and
 already exist and contain both markers exactly once before the first managed
 compile; missing or duplicate markers raise an error.
 
-## Layout
+## Configuration
 
-| Path            | Contents                                               |
-| ---             | ---                                                    |
-| `apm.yml`       | Root manifest: targets, dependencies, local packs, MCP |
-| `apm.lock.yaml` | Resolved versions and hashes, committed                |
-| `packs/`        | First-party packs, one per concern group               |
+First-party instructions, skills, agent definitions, commands and hooks live
+in [the source inventory](.apm/README.md). Edit those sources and regenerate
+the harness files. APM 0.40.1 deploys the project to Claude Code, Codex and
+OpenCode. The lockfile records dependency revisions and deployed content.
 
-Harness directories (`.claude/`, `.codex/`, `.opencode/`, `.agents/`) and
-`AGENTS.md` / `CLAUDE.md` are build output, gitignored, and cannot be relocated.
+```bash
+apm compile --local-only
+apm install --frozen
+apm compile
+apm audit --ci
+```
 
-## Packs
+Compile local instructions first on a fresh checkout. APM uses the compiled
+file to decide which Claude rules to deploy during frozen replay.
 
-| Pack                                 | Contents |
-| ---                                  | --- |
-| [packs/personal](packs/personal)     | Response language, terminology discipline, wording feedback, request validation, aligned Markdown tables |
-| [packs/authorship](packs/authorship) | Attribution: one human identity for author/copyright/credit fields; per-session AI `Co-Authored-By` choice |
-| [packs/contracts](packs/contracts)   | Contract-sensitive pre-flight and prepared-change audits with provenance and user-owned decisions |
-
-Packs are local path dependencies, edited in place with no tag cycle. Disable
-one by commenting out its line in `apm.yml` and re-running `apm install`. Any
-pack can graduate to its own repository unchanged.
+After intentionally changing a source or dependency, use `apm install --no-frozen`
+to refresh the lockfile before the frozen replay. Use the paths reported by the
+installer to inspect the generated configuration.
 
 ## Dependencies
 
-| Package                                                           | Purpose |
-| ---                                                               | --- |
-| [obra/superpowers](https://github.com/obra/superpowers)           | Agentic development methodology: brainstorming, plans, subagent-driven development, systematic debugging, TDD |
-| [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Output-token compression, Claude Code only (other harnesses reject its agent allowlists) |
-| [oraios/serena](https://github.com/oraios/serena)                 | Semantic code intelligence over LSP (MCP) |
+- Superpowers 7.0.2 supplies the development workflow. The manifest selects
+  its individual skills because the root package includes hooks intended for
+  other runtimes. The harnesses list installed skills and their descriptions
+  so agents can select a skill for the task.
+- Caveman 5.1.0 is a native Claude plugin. Trust the project in Claude Code
+  and reload plugins after installation. Native loading depends on the harness
+  and session mode.
+- Serena supplies semantic navigation and project memories. Install the
+  executable on your PATH with `uv tool install -p 3.13 serena-agent==2.1.0`.
+  The same stdio launch configuration serves all three harnesses.
 
-Serena needs the `serena` binary on `PATH`:
+## Migrating from local packs
 
-```bash
-uv tool install -p 3.13 serena-agent && serena init
-```
-
-## Build
-
-```bash
-apm install    # resolve dependencies, deploy primitives to every harness
-apm compile    # regenerate AGENTS.md / CLAUDE.md
-```
-
-A fresh clone needs both before any harness picks up the configuration.
+The three `./packs/...` manifest entries have been replaced by root primitives.
+Remove those entries when updating an existing checkout. If a pack was
+disabled locally, carry that choice forward before installing the new revision.
+In a customized checkout omit its source group using the [inventory](.apm/README.md) and
+remove the corresponding event from `.apm/hooks/hooks.json` if present.
+Run install, preview the orphaned packages with `apm prune --dry-run`, and
+use `apm prune` to retire the old owners. Reinstall and compile. If APM
+flags a generated skill with no deployment receipt, compare it with the old
+package, back it up outside the checkout, and retry. A consuming project
+can specify workflow overrides in its own instructions. For day-to-day
+LingoFix and trailer preferences, use the user controls in the inventory.
 
 ## License
 
